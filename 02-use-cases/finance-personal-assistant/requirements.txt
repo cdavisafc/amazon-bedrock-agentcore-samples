@@ -206,8 +206,10 @@ propcache==0.3.2
     # via
     #   aiohttp
     #   yarl
-protobuf==6.32.0
+# protobuf==6.32.0
     # via yfinance
+protobuf==5.29.3
+    # via temporalio - version 1.15.0 is not compatible with protobuf 6.32.0
 py-openapi-schema-to-json-schema==0.0.3
     # via bedrock-agentcore-starter-toolkit
 pycodestyle==2.14.0
@@ -374,3 +376,4 @@ yfinance==0.2.65
     # via finance-assistant (pyproject.toml)
 zipp==3.23.0
     # via importlib-metadata
+temporalio==1.19.0

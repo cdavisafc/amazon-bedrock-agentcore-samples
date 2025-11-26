@@ -3,10 +3,19 @@ from boto3.session import Session
 
 
 def setup_cognito_user_pool():
-    boto_session = Session()
-    region = boto_session.region_name
+
+    import os
+    print(f"AWS_PROFILE: {os.environ.get('AWS_PROFILE', 'NOT SET')}")
+    print(f"AWS_REGION: {os.environ.get('AWS_REGION', 'NOT SET')}")
+    boto_session = Session(profile_name=os.environ.get("AWS_PROFILE"))
+    region = boto_session.region_name or os.environ.get("AWS_REGION", "us-west-2")
     # Initialize Cognito client
-    cognito_client = boto3.client("cognito-idp", region_name=region)
+    cognito_client = boto_session.client("cognito-idp", region_name=region)
+    # boto_session = Session()
+    # region = boto_session.region_name
+    # # Initialize Cognito client
+    # cognito_client = boto3.client("cognito-idp", region_name=region)
+
     try:
         # Create User Pool
         user_pool_response = cognito_client.create_user_pool(

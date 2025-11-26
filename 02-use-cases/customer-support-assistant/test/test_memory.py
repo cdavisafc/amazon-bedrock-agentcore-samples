@@ -118,7 +118,7 @@ def load_prompt(prompt):
 
 @cli.command()
 def list_memory():
-    """List all memory entries (not implemented yet)"""
+    """List all memory entries"""
     click.echo("=== Memory List Command ===")
     click.echo(f"Session ID: {SESSION_ID}")
     click.echo(f"Actor ID: {ACTOR_ID}")
