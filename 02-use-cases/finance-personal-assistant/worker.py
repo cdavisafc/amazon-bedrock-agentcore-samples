@@ -1,5 +1,6 @@
 import asyncio
 import os
+import logging
 
 from temporalio.client import Client
 from temporalio.worker import Worker
@@ -10,8 +11,10 @@ from temporalio.contrib.pydantic import pydantic_data_converter
 from bedrock_agentcore import BedrockAgentCoreApp
 
 app = BedrockAgentCoreApp()
+client = None
 
-async def main():
+async def run_temporal_worker():
+    global client
 
     # Get Temporal configuration from environment variables
     temporal_address = os.getenv("TEMPORAL_ADDRESS", "us-east-1.aws.api.temporal.io:7233")
@@ -42,6 +45,28 @@ async def main():
     )
     await worker.run()
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+@app.entrypoint
+async def invoke(payload):
+    if client is None:
+        asyncio.create_task(run_temporal_worker()) # start the worker in the background
+        return "worker started"
+    else:
+        user_message = payload["prompt"]
+        logger.info("worker was already started %s", payload)
+        return f"worker kept alive: {payload}"
+
+# async def main():
+#     # Run both the Temporal worker and the BedrockAgentCoreApp concurrently
+#     await asyncio.gather(
+#         run_temporal_worker(),
+#         asyncio.to_thread(app.run)
+#     )
+
+# if __name__ == "__main__":
+#     asyncio.run(main())
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    app.run()
