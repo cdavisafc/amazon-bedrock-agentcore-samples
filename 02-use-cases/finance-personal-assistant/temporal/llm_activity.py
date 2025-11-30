@@ -1,7 +1,7 @@
 import json
 import boto3
 from temporalio import activity
-from models import BedrockInvocationRequest
+from .models import BedrockInvocationRequest
 
 
 @activity.defn

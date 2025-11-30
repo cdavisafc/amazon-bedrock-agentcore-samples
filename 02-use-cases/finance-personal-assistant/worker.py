@@ -5,14 +5,18 @@ import logging
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from financial_assistant_workflow import FinancialAssistantWorkflow
-from budget_agent_activity import budget_agent_activity
+# Import from temporal directory
+from temporal.financial_assistant_workflow import FinancialAssistantWorkflow
+from temporal.budget_agent_activity import budget_agent_activity
+from temporal.financial_analysis_activity import financial_analysis_activity
+from temporal.llm_activity import invoke_bedrock_model
 from temporalio.contrib.pydantic import pydantic_data_converter
 
 from bedrock_agentcore import BedrockAgentCoreApp
 
 app = BedrockAgentCoreApp()
 client = None
+worker_task = None
 
 async def run_temporal_worker():
     global client
@@ -42,6 +46,8 @@ async def run_temporal_worker():
         ],
         activities=[
             budget_agent_activity,
+            invoke_bedrock_model,
+            financial_analysis_activity,
         ],
     )
     await worker.run()
@@ -51,23 +57,17 @@ logger = logging.getLogger(__name__)
 
 @app.entrypoint
 async def invoke(payload):
-    if client is None:
-        asyncio.create_task(run_temporal_worker()) # start the worker in the background
+    """AgentCore entrypoint that starts the Temporal worker if not already running."""
+    global worker_task
+    
+    if worker_task is None or worker_task.done():
+        # Start the worker in the background
+        worker_task = asyncio.create_task(run_temporal_worker())
+        logger.info("🚀 Temporal worker started")
         return "worker started"
     else:
-        user_message = payload["prompt"]
-        logger.info("worker was already started %s", payload)
-        return f"worker kept alive: {payload}"
-
-# async def main():
-#     # Run both the Temporal worker and the BedrockAgentCoreApp concurrently
-#     await asyncio.gather(
-#         run_temporal_worker(),
-#         asyncio.to_thread(app.run)
-#     )
-
-# if __name__ == "__main__":
-#     asyncio.run(main())
+        logger.info("✅ Temporal worker already running - keeping alive")
+        return "worker kept alive"
 
 if __name__ == "__main__":
     app.run()

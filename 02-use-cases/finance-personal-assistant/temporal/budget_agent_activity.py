@@ -5,7 +5,7 @@ from strands import Agent, tool
 from strands.models import BedrockModel
 from strands_tools import calculator
 import matplotlib.pyplot as plt
-from models import FinancialReport
+from .models import FinancialReport
 
 
 # Enhanced system prompt for structured outputs
