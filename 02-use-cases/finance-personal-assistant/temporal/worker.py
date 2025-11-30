@@ -4,10 +4,10 @@ import os
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from financial_assistant_workflow import FinancialAssistantWorkflow
-from budget_agent_activity import budget_agent_activity
-from financial_analysis_activity import financial_analysis_activity
-from llm_activity import invoke_bedrock_model
+from .financial_assistant_workflow import FinancialAssistantWorkflow
+from .budget_agent_activity import budget_agent_activity
+from .financial_analysis_activity import financial_analysis_activity
+from .llm_activity import invoke_bedrock_model
 from temporalio.contrib.pydantic import pydantic_data_converter
 
 
