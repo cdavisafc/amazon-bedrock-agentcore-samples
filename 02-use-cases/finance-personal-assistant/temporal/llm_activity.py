@@ -10,7 +10,7 @@ async def invoke_bedrock_model(request: BedrockInvocationRequest) -> str:
     Generic activity that invokes a Bedrock model with a prompt.
     
     Args:
-        request: BedrockInvocationRequest containing prompt and model configuration
+        request: BedrockInvocationRequest containing prompt/messages, system prompt, and model configuration
         
     Returns:
         The model's response as a string
@@ -20,11 +20,19 @@ async def invoke_bedrock_model(request: BedrockInvocationRequest) -> str:
     # Initialize Bedrock runtime client
     bedrock_runtime = boto3.client('bedrock-runtime', region_name=request.region_name)
     
-    # Prepare the request body for Claude models
-    request_body = {
-        "anthropic_version": "bedrock-2023-05-31",
-        "max_tokens": request.max_tokens,
-        "messages": [
+    # Build messages array
+    if request.messages:
+        # Use provided messages (conversation history)
+        messages = [
+            {
+                "role": msg.role,
+                "content": [{"type": content.type, "text": content.text} for content in msg.content]
+            }
+            for msg in request.messages
+        ]
+    elif request.prompt:
+        # Use simple prompt (backward compatibility)
+        messages = [
             {
                 "role": "user",
                 "content": [
@@ -35,7 +43,19 @@ async def invoke_bedrock_model(request: BedrockInvocationRequest) -> str:
                 ]
             }
         ]
+    else:
+        raise ValueError("Either 'prompt' or 'messages' must be provided")
+    
+    # Prepare the request body for Claude models
+    request_body = {
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": request.max_tokens,
+        "messages": messages
     }
+    
+    # Add system prompt if provided
+    if request.system_prompt:
+        request_body["system"] = request.system_prompt
     
     # Add temperature if provided
     if request.temperature is not None:

@@ -1,13 +1,11 @@
 
-import asyncio
 from temporalio import activity
 
 from strands import Agent, tool
 from strands.models import BedrockModel
 from strands_tools import calculator
-from typing import List
 import matplotlib.pyplot as plt
-from models import FinancialReport, BudgetCategory
+from models import FinancialReport
 
 
 # Enhanced system prompt for structured outputs
@@ -19,6 +17,8 @@ When generating financial reports, always provide:
 2. Specific, actionable recommendations (2-3 steps)
 3. A financial health score based on spending patterns
 4. Practical budgeting and spending advice
+
+Please determine whether the user is in a position where they can afford to invest. If they are, provide a recommended investment amount. If they are not, provide a recommendation to save more money.
 
 Use structured output when requested to provide comprehensive financial reports."""
 

@@ -18,12 +18,38 @@ class FinancialReport(BaseModel):
     recommendations: List[str] = Field(description="List of specific recommendations")
     financial_health_score: int = Field(
         ge=1, le=10, description="Financial health score from 1-10"
-    )
+    ) 
+    recommended_investment_amount: float = Field(
+        default=0,
+        description="Recommended investment amount")
+
+
+class MessageContent(BaseModel):
+    """Content block for a message."""
+    type: str = Field(default="text", description="Content type")
+    text: str = Field(description="Text content")
+
+
+class Message(BaseModel):
+    """Message in a conversation."""
+    role: str = Field(description="Message role: 'user' or 'assistant'")
+    content: List[MessageContent] = Field(description="Message content blocks")
 
 
 class BedrockInvocationRequest(BaseModel):
     """Request structure for invoking a Bedrock model."""
-    prompt: str = Field(description="The text prompt to send to the model")
+    prompt: Optional[str] = Field(
+        default=None,
+        description="The text prompt to send to the model (used if messages not provided)"
+    )
+    system_prompt: Optional[str] = Field(
+        default=None,
+        description="System prompt to set the model's behavior"
+    )
+    messages: Optional[List[Message]] = Field(
+        default=None,
+        description="Array of messages for conversation history"
+    )
     model_id: str = Field(
         default="us.anthropic.claude-3-7-sonnet-20250219-v1:0",
         description="The Bedrock model ID to use"
