@@ -5,27 +5,9 @@ from temporalio import activity
 from strands import Agent, tool
 from strands.models import BedrockModel
 from strands_tools import calculator
-from pydantic import BaseModel, Field
 from typing import List
 import matplotlib.pyplot as plt
-
-
-# Define structured output models for financial data
-class BudgetCategory(BaseModel):
-    name: str = Field(description="Budget category name")
-    amount: float = Field(description="Dollar amount for this category")
-    percentage: float = Field(description="Percentage of total income")
-
-
-class FinancialReport(BaseModel):
-    monthly_income: float = Field(description="Total monthly income")
-    budget_categories: List[BudgetCategory] = Field(
-        description="List of budget categories"
-    )
-    recommendations: List[str] = Field(description="List of specific recommendations")
-    financial_health_score: int = Field(
-        ge=1, le=10, description="Financial health score from 1-10"
-    )
+from models import FinancialReport, BudgetCategory
 
 
 # Enhanced system prompt for structured outputs

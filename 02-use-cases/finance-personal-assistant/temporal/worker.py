@@ -6,6 +6,7 @@ from temporalio.worker import Worker
 
 from financial_assistant_workflow import FinancialAssistantWorkflow
 from budget_agent_activity import budget_agent_activity
+from llm_activity import invoke_bedrock_model
 from temporalio.contrib.pydantic import pydantic_data_converter
 
 
@@ -32,10 +33,11 @@ async def main():
         client,
         task_queue="financial-assistant-task-queue",
         workflows=[
-            HelloWorkflowTemporal,
+            FinancialAssistantWorkflow,
         ],
         activities=[
             budget_agent_activity,
+            invoke_bedrock_model,
         ],
     )
     await worker.run()
