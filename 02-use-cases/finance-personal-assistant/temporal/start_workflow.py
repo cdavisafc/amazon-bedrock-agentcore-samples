@@ -3,7 +3,7 @@ import os
 
 from temporalio.client import Client
 
-from hello_world_temporal import HelloWorkflowTemporal
+from financial_assistant_workflow import FinancialAssistantWorkflow
 from temporalio.contrib.pydantic import pydantic_data_converter
 
 
@@ -28,10 +28,10 @@ async def main():
 
     # Submit the Hello World workflow for execution
     result = await client.execute_workflow(
-        HelloWorkflowTemporal.run,
-        "Tell me about recursion in programming.",
-        id="my-workflow-id-2",
-        task_queue="hello-world-python-task-queue",
+        FinancialAssistantWorkflow.run,
+        "Generate a comprehensive financial report for someone earning $6000/month with $800 dining expenses.",
+        id="financial-assistant-workflow",
+        task_queue="financial-assistant-task-queue",
     )
     print(f"Result: {result}")
 

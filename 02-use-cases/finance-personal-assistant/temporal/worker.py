@@ -4,7 +4,8 @@ import os
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from hello_world_temporal import HelloWorkflowTemporal, process_data
+from financial_assistant_workflow import FinancialAssistantWorkflow
+from budget_agent_activity import budget_agent_activity
 from temporalio.contrib.pydantic import pydantic_data_converter
 
 
@@ -29,12 +30,12 @@ async def main():
 
     worker = Worker(
         client,
-        task_queue="hello-world-python-task-queue",
+        task_queue="financial-assistant-task-queue",
         workflows=[
             HelloWorkflowTemporal,
         ],
         activities=[
-            process_data,
+            budget_agent_activity,
         ],
     )
     await worker.run()
